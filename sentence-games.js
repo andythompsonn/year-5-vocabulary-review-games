@@ -129,8 +129,18 @@
       const detail = window.VocabularyLibrary?.details(word) || { sentence:`The ${word} is important.` };
       const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const gapSentence = detail.sentence.replace(new RegExp(escaped, 'gi'), '________');
-      root.innerHTML = `<div class="game-top"><p class="game-number">Game 12 · Sentence Challenge</p><h1>Sentence Challenge</h1><p>Read the sentence and type the missing vocabulary word.</p></div><div class="game-play-area gap-fill-area"><div class="score-line">Word ${index + 1} of ${words.length}</div><p class="gap-sentence">${gapSentence}</p><label class="gap-answer-label" for="gap-answer">Your answer</label><input id="gap-answer" class="gap-answer" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Type the vocabulary word"><button type="button" class="game-action check-gap">Check answer</button><div class="feedback"></div></div>`;
+      const letterCount = (word.match(/[a-z]/gi) || []).length;
+      const hint = `It has ${letterCount} letters. Think of: ${detail.definition}`;
+      root.innerHTML = `<div class="game-top"><p class="game-number">Game 12 · Sentence Challenge</p><h1>Sentence Challenge</h1><p>Read the sentence and type the missing vocabulary word.</p></div><div class="game-play-area gap-fill-area"><div class="score-line">Word ${index + 1} of ${words.length}</div><p class="gap-sentence">${gapSentence}</p><button type="button" class="game-action secondary hint-button" aria-expanded="false">Show hint</button><p class="gap-hint" hidden>${hint}</p><label class="gap-answer-label" for="gap-answer">Your answer</label><input id="gap-answer" class="gap-answer" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Type the vocabulary word"><button type="button" class="game-action check-gap">Check answer</button><div class="feedback"></div></div>`;
       const input = root.querySelector('.gap-answer');
+      const hintButton = root.querySelector('.hint-button');
+      const hintText = root.querySelector('.gap-hint');
+      hintButton.addEventListener('click', () => {
+        const showing = !hintText.hidden;
+        hintText.hidden = showing;
+        hintButton.textContent = showing ? 'Show hint' : 'Hide hint';
+        hintButton.setAttribute('aria-expanded', String(!showing));
+      });
       const check = () => {
         const answer = input.value.trim().toLowerCase().replace(/\s+/g, ' ');
         const correct = word.toLowerCase();
@@ -152,14 +162,4 @@
     const sentence = window.VocabularyLibrary?.details(word).sentence || word;
     const prompt = sentence.replace(new RegExp(word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), '_____');
     const options = shuffle([word, ...shuffle(words.filter(item => item !== word)).slice(0, 3)]);
-    root.innerHTML = `<div class="game-top"><p class="game-number">Game ${number[mode]} · ${names[mode]}</p><h1>${names[mode]}</h1><p>Pick the word that completes the sentence.</p></div><div class="game-play-area"><div class="score-line">Sentence ${index + 1} of ${words.length}</div><div class="memory-word">${prompt}</div><div class="spell-choices">${options.map(option => `<button class="word-choice" data-word="${option}">${option}</button>`).join('')}</div><div class="feedback"></div></div>`;
-    root.querySelectorAll('[data-word]').forEach(button => button.addEventListener('click', () => {
-      const feedback = root.querySelector('.feedback');
-      if (button.dataset.word !== word) { flashAnswer(button, false); feedback.innerHTML = '<p class="game-feedback nope">Try another word!</p>'; return; }
-      flashAnswer(button, true);
-      feedback.innerHTML = '<p class="game-feedback good">Great sentence choice! ✨</p>';
-      if (index < words.length - 1) setTimeout(() => { index++; draw(); }, 600);
-    }));
-  };
-  if (mode === 'trail') drawTrail(); else if (mode === 'truth-lies') drawDetective(); else if (mode === 'challenge') drawChallenge(); else draw();
-})();
+   

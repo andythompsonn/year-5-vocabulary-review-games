@@ -57,14 +57,4 @@
         input.disabled=true; checkButton.disabled=true; setWordVisibility(true);
         let seconds=4; feedbackBox.innerHTML=feedback(false,`Look again — ${seconds} seconds left.`);
         const timer=setInterval(()=>{seconds--; if(seconds>0) feedbackBox.innerHTML=feedback(false,`Look again — ${seconds} seconds left.`);},1000);
-        setTimeout(()=>{clearInterval(timer); setWordVisibility(false); input.value=''; input.disabled=false; checkButton.disabled=false; feedbackBox.innerHTML='<p class="game-feedback">Now try spelling it again.</p>'; input.focus();},4000);
-      };
-      toggleButton.onclick=()=>setWordVisibility(!shown);
-      input.oninput=()=>{ if(input.value && shown) setWordVisibility(false); };
-      checkButton.onclick=check; input.onkeydown=event=>{if(event.key==='Enter')check()};
-    };
-    draw();
-  }
-  function choose(){const words=bank();let i=0;const typo=w=>w.length>3?w.slice(0,2)+w[3]+w[2]+w.slice(4):w+'e';const typoTwo=w=>w.length>4?w.slice(0,-2)+w.slice(-1)+w.at(-2):w+'s';const draw=()=>{let word=words[i],options=[...new Set([word,typo(word),typoTwo(word),mix(word).join('').toLowerCase()])];while(options.length<4)options.push(`${word}${'x'.repeat(options.length)}`);options=shuffle(options);root.innerHTML=shell('Game 4 · Word Wizard','Spot the correct spelling','Only one selected word is spelled correctly. Choose it!',`<div class="score-line">Question ${i+1} of ${words.length}</div><div class="spell-choices">${options.map(x=>`<button class="word-choice" data-x="${x}">${x}</button>`).join('')}</div><div class="feedback"></div>`);root.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{let f=root.querySelector('.feedback');if(b.dataset.x!==word){flashAnswer(b,false);f.innerHTML=feedback(false,'That one has a sneaky spelling mistake.');return}flashAnswer(b,true);b.classList.add('right');f.innerHTML=feedback(true,i===words.length-1?'You are a spelling wizard! 🪄':'You found the correct spelling!');if(i<words.length-1)setTimeout(()=>{i++;draw()},800)})};draw()}
-  ({wordsearch:wordsearchDrag,scramble,missing,sprint,choose}[root.dataset.spellingGame]||wordsearchDrag)();
-})();
+        setTimeout(()=>{clearInterval(timer); setWordVisibility(false); input.value=
