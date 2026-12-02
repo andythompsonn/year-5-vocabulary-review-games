@@ -134,14 +134,19 @@
     let minRow = Infinity, maxRow = -Infinity, minCol = Infinity, maxCol = -Infinity;
     grid.forEach((_, location) => { const [row, col] = location.split(',').map(Number); minRow = Math.min(minRow, row); maxRow = Math.max(maxRow, row); minCol = Math.min(minCol, col); maxCol = Math.max(maxCol, col); });
     const starts = new Map();
-    [...placed].sort((a, b) => a.row - b.row || a.col - b.col).forEach((entry, index) => { entry.number = index + 1; starts.set(key(entry.row, entry.col), entry.number); });
+    [...placed].sort((a, b) => a.row - b.row || a.col - b.col).forEach((entry, index) => {
+      entry.number = index + 1;
+      const startKey = key(entry.row, entry.col);
+      starts.set(startKey, [...(starts.get(startKey) || []), entry.number]);
+    });
     const rows = maxRow - minRow + 1, cols = maxCol - minCol + 1;
     const entries = direction => placed.filter(entry => entry.direction === direction);
     const clueList = direction => entries(direction).map(entry => `<button type="button" class="crossword-clue" data-clue="${entry.number}"><b>${entry.number}.</b> ${definition(entry.label)}</button>`).join('');
     const square = (row, col) => {
       const item = cell(row, col);
       if (!item) return '<span class="crossword-block"></span>';
-      return `<label class="crossword-cell" data-row="${row}" data-col="${col}">${starts.has(key(row, col)) ? `<small>${starts.get(key(row, col))}</small>` : ''}<input aria-label="Crossword letter" maxlength="1" autocomplete="off"></label>`;
+      const numbers = starts.get(key(row, col));
+      return `<label class="crossword-cell" data-row="${row}" data-col="${col}">${numbers ? `<small>${numbers.join(' / ')}</small>` : ''}<input aria-label="Crossword letter" maxlength="1" autocomplete="off"></label>`;
     };
     root.innerHTML = `${banner('Mini Crossword', 'Use the definitions to complete five Across and five Down words.')}<div class="game-play-area crossword-area"><div class="crossword-tools"><div><button type="button" class="game-action secondary check-crossword">Check</button><button type="button" class="game-action secondary refresh-crossword">Refresh</button></div></div><div class="crossword-layout"><div class="crossword-grid" style="grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${rows},minmax(0,1fr))">${Array.from({ length: rows }, (_, rowIndex) => Array.from({ length: cols }, (_, colIndex) => square(minRow + rowIndex, minCol + colIndex)).join('')).join('')}</div><aside class="crossword-clues"><section><h2>Across</h2>${clueList('across')}</section><section><h2>Down</h2>${clueList('down')}</section></aside></div><div class="feedback"></div></div>`;
     const inputs = [...root.querySelectorAll('.crossword-cell input')];
@@ -218,13 +223,4 @@
       root.querySelectorAll('[data-answer]').forEach(button => button.addEventListener('click', () => {
         const correct = showDefinitions ? definition(word) : word;
         const feedback = root.querySelector('.feedback');
-        if (button.dataset.answer !== correct) { flashAnswer(button, false); feedback.innerHTML = '<p class="game-feedback nope">Try another answer!</p>'; return; }
-        flashAnswer(button, true);
-        feedback.innerHTML = `<p class="game-feedback good">${index === words.length - 1 ? 'You finished every selected word! 🎉' : 'Correct!'}</p>`;
-        if (index < words.length - 1) setTimeout(() => { index++; draw(); }, 650);
-      }));
-    };
-    draw();
-  };
-  if (mode === 'match') drawMatch(); else if (mode === 'crossword') drawCrossword(); else drawQuiz();
-})();
+        if (button.dataset.answer !== correct) { flashAnswer(button, false); feedback.innerHTML = '<p class="game-
