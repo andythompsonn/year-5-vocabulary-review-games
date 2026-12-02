@@ -72,11 +72,20 @@
   window.VocabularyLibrary = {
     weeks: weekWords,
     selectedWords() {
-      const mode = localStorage.getItem('vocabularySource') || 'weeks';
-      if (mode === 'custom') return JSON.parse(localStorage.getItem('customVocabularyWords') || '[]');
-      const stored = localStorage.getItem('selectedVocabularyWeeks');
-      const selected = stored ? new Set(JSON.parse(stored)) : new Set(Object.keys(weekWords));
-      return [...selected].flatMap(week => weekWords[week] || []);
+      // A damaged or old saved setting must never stop a game from loading.
+      try {
+        const mode = localStorage.getItem('vocabularySource') || 'weeks';
+        if (mode === 'custom') {
+          const custom = JSON.parse(localStorage.getItem('customVocabularyWords') || '[]');
+          return Array.isArray(custom) ? custom : [];
+        }
+        const stored = localStorage.getItem('selectedVocabularyWeeks');
+        const chosen = stored ? JSON.parse(stored) : Object.keys(weekWords);
+        const selected = Array.isArray(chosen) ? chosen : Object.keys(weekWords);
+        return selected.reduce((all, week) => all.concat(weekWords[week] || []), []);
+      } catch (error) {
+        return Object.keys(weekWords).reduce((all, week) => all.concat(weekWords[week]), []);
+      }
     },
     details(word) { const sentence = formatSentence(storySentence(word)); const detail = wordDetails[word] || [extendedDefinitions[word] || 'A useful vocabulary word to learn and use correctly.','中文释义']; return { definition:detail[0], chinese:detail[1], sentence }; }
   };

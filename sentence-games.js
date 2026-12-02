@@ -1,6 +1,7 @@
 (() => {
   const root = document.querySelector('[data-sentence-game]');
   if (!root) return;
+  try {
   const shuffle = items => [...items].sort(() => Math.random() - .5);
   const words = shuffle(window.VocabularyLibrary?.selectedWords() || ['heritage', 'tradition', 'knapsack']);
   const mode = root.dataset.sentenceGame;
@@ -172,4 +173,8 @@
     }));
   };
   if (mode === 'trail') drawTrail(); else if (mode === 'truth-lies') drawDetective(); else if (mode === 'challenge') drawChallenge(); else draw();
+  } catch (error) {
+    root.innerHTML = '<p class="game-feedback nope">This game could not load. Refresh the page and try again.</p>';
+    console.error('Sentence game error:', error);
+  }
 })();

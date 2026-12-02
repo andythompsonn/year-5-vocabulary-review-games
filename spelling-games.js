@@ -1,7 +1,8 @@
 (() => {
   const root = document.querySelector('[data-spelling-game]'); if (!root) return;
+  try {
   const shuffle = a => [...a].sort(() => Math.random() - .5);
-  const bank = () => { const words = window.VocabularyLibrary?.selectedWords() || []; return words.length ? shuffle(words) : ['planet','library','puzzle','blanket']; };
+  const bank = () => { const words = window.VocabularyLibrary && window.VocabularyLibrary.selectedWords ? window.VocabularyLibrary.selectedWords() : []; return words.length ? shuffle(words) : ['planet','library','puzzle','blanket']; };
   const shell = (tag,title,copy,play) => `<div class="game-top"><p class="game-number">${tag}</p><h1>${title}</h1><p>${copy}</p></div><div class="game-play-area">${play}</div>`;
   const feedback = (ok,text) => `<p class="game-feedback ${ok ? 'good':'nope'}" role="status">${text}</p>`;
   const flashAnswer = (button, correct) => { button.classList.remove('answer-correct','answer-incorrect'); void button.offsetWidth; button.classList.add(correct ? 'answer-correct' : 'answer-incorrect'); setTimeout(() => button.classList.remove('answer-correct','answer-incorrect'), 1000); };
@@ -65,6 +66,25 @@
     };
     draw();
   }
-  function choose(){const words=bank();let i=0;const typo=w=>w.length>3?w.slice(0,2)+w[3]+w[2]+w.slice(4):w+'e';const typoTwo=w=>w.length>4?w.slice(0,-2)+w.slice(-1)+w.at(-2):w+'s';const draw=()=>{let word=words[i],options=[...new Set([word,typo(word),typoTwo(word),mix(word).join('').toLowerCase()])];while(options.length<4)options.push(`${word}${'x'.repeat(options.length)}`);options=shuffle(options);root.innerHTML=shell('Game 4 · Word Wizard','Spot the correct spelling','Only one selected word is spelled correctly. Choose it!',`<div class="score-line">Question ${i+1} of ${words.length}</div><div class="spell-choices">${options.map(x=>`<button class="word-choice" data-x="${x}">${x}</button>`).join('')}</div><div class="feedback"></div>`);root.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{let f=root.querySelector('.feedback');if(b.dataset.x!==word){flashAnswer(b,false);f.innerHTML=feedback(false,'That one has a sneaky spelling mistake.');return}flashAnswer(b,true);b.classList.add('right');f.innerHTML=feedback(true,i===words.length-1?'You are a spelling wizard! 🪄':'You found the correct spelling!');if(i<words.length-1)setTimeout(()=>{i++;draw()},800)})};draw()}
+  function choose(){
+    const words=bank(); let i=0;
+    // Wrong choices keep exactly the same letters. Only two nearby letters trade places.
+    const closeMixes=word=>{
+      const letters=[...word], positions=letters.map((letter,index)=>/[a-z]/i.test(letter)?index:-1).filter(index=>index>=0), variants=new Set();
+      const swap=(first,second)=>{const copy=[...letters];[copy[first],copy[second]]=[copy[second],copy[first]];const candidate=copy.join('');if(candidate.toLowerCase()!==word.toLowerCase())variants.add(candidate);};
+      for(let gap=1;gap<positions.length&&variants.size<3;gap++) for(let start=0;start+gap<positions.length&&variants.size<3;start++) swap(positions[start],positions[start+gap]);
+      return [...variants].slice(0,3);
+    };
+    const draw=()=>{
+      const word=words[i], mistakes=closeMixes(word), options=shuffle([word,...mistakes]);
+      root.innerHTML=shell('Game 4 · Word Wizard','Spot the correct spelling','Only one selected word is spelled correctly. Choose it!',`<div class="score-line">Question ${i+1} of ${words.length}</div><div class="spell-choices">${options.map(x=>`<button class="word-choice" data-x="${x}">${x}</button>`).join('')}</div><div class="feedback"></div>`);
+      root.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{let f=root.querySelector('.feedback');if(b.dataset.x!==word){flashAnswer(b,false);f.innerHTML=feedback(false,'That one has a sneaky spelling mistake.');return}flashAnswer(b,true);b.classList.add('right');f.innerHTML=feedback(true,i===words.length-1?'You are a spelling wizard! 🪄':'You found the correct spelling!');if(i<words.length-1)setTimeout(()=>{i++;draw()},800)});
+    };
+    draw();
+  }
   ({wordsearch:wordsearchDrag,scramble,missing,sprint,choose}[root.dataset.spellingGame]||wordsearchDrag)();
+  } catch (error) {
+    root.innerHTML = '<p class="game-feedback nope">This game could not load. Refresh the page and try again.</p>';
+    console.error('Spelling game error:', error);
+  }
 })();

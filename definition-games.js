@@ -1,6 +1,7 @@
 (() => {
   const root = document.querySelector('[data-definition-game]');
   if (!root) return;
+  try {
   const shuffle = items => [...items].sort(() => Math.random() - .5);
   const mode = root.dataset.definitionGame;
   const names = { detective: 'Definition Detective', match: 'Meaning Match', crossword: 'Mini Crossword', quiz: 'Definition Quiz' };
@@ -232,4 +233,8 @@
     draw();
   };
   if (mode === 'match') drawMatch(); else if (mode === 'crossword') drawCrossword(); else drawQuiz();
+  } catch (error) {
+    root.innerHTML = '<p class="game-feedback nope">This game could not load. Refresh the page and try again.</p>';
+    console.error('Definition game error:', error);
+  }
 })();
