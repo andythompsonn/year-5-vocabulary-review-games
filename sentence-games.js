@@ -150,4 +150,11 @@
     root.innerHTML = `<div class="game-top"><p class="game-number">Game ${number[mode]} · ${names[mode]}</p><h1>${names[mode]}</h1><p>Pick the word that completes the sentence.</p></div><div class="game-play-area"><div class="score-line">Sentence ${index + 1} of ${words.length}</div><div class="memory-word">${prompt}</div><div class="spell-choices">${options.map(option => `<button class="word-choice" data-word="${option}">${option}</button>`).join('')}</div><div class="feedback"></div></div>`;
     root.querySelectorAll('[data-word]').forEach(button => button.addEventListener('click', () => {
       const feedback = root.querySelector('.feedback');
-      if (button.dataset.word !== word) { flashAnswer(button, false); feedback.innerHTML = '<p class="game-fee
+      if (button.dataset.word !== word) { flashAnswer(button, false); feedback.innerHTML = '<p class="game-feedback nope">Try another word!</p>'; return; }
+      flashAnswer(button, true);
+      feedback.innerHTML = '<p class="game-feedback good">Great sentence choice! ✨</p>';
+      if (index < words.length - 1) setTimeout(() => { index++; draw(); }, 600);
+    }));
+  };
+  if (mode === 'trail') drawTrail(); else if (mode === 'truth-lies') drawDetective(); else if (mode === 'challenge') drawChallenge(); else draw();
+})();
