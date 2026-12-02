@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A friendly home for classroom games.">
+  <title>Year 5 Vocabularly Review Games</title>
+  <link rel="stylesheet" href="styles.css">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"></head>
+<body>
+  <main class="hub-main">
+    <section class="intro" aria-labelledby="welcome-title">
+      <h1 id="welcome-title">Year 5 Vocabularly Review Games</h1>
+      <p>Choose a game to practise your vocabulary.</p>
+    </section>
+    <section class="week-selector" aria-labelledby="week-selector-title">
+      <div class="week-selector-heading"><h2 id="week-selector-title">Choose vocabulary</h2><p>Choose where you would like to practise from.</p><button class="return-vocab-choice" type="button" data-back-to-vocab hidden>Return</button></div>
+      <div class="vocab-mode-picker" data-vocab-home>
+        <button class="vocab-mode-button" type="button" data-show-weeks><strong>Option A</strong><span>Select vocab from each week</span></button>
+        <span class="vocab-mode-divider" aria-hidden="true">|</span>
+        <button class="vocab-mode-button" type="button" data-show-custom><strong>Option B</strong><span>Select your own words</span></button>
+      </div>
+      <div class="vocab-panel" data-week-panel hidden><div class="vocab-panel-top"><p>Tap a week to include it · Hold a week to view all words</p></div><div class="week-grid" data-week-grid></div></div>
+    </section>
+    <nav class="category-grid" aria-label="Games by skill">
+      <section class="game-category spelling" aria-labelledby="spelling-title">
+        <div class="category-heading"><h2 id="spelling-title">Spelling games</h2><p>Use these games to learn to spell your vocab words.</p></div>
+        <div class="category-buttons">
+          <a class="game-link" href="game-1.html"><span>Game #1</span>Word Search</a><a class="game-link" href="game-2.html"><span>Game #2</span>Shark Word Quest</a>
+          <a class="game-link" href="game-3.html"><span>Game #3</span>Spell Sprint</a><a class="game-link" href="game-4.html"><span>Game #4</span>Word Wizard</a>
+        </div>
+      </section>
+      <section class="game-category definitions" aria-labelledby="definitions-title">
+        <div class="category-heading"><h2 id="definitions-title">Definition games</h2><p>Use these games to learn the definitions to the words.</p></div>
+        <div class="category-buttons">
+          <a class="game-link" href="game-5.html"><span>Game #5</span>Definition Detective</a><a class="game-link" href="game-6.html"><span>Game #6</span>Meaning Match</a>
+          <a class="game-link" href="game-7.html"><span>Game #7</span>Mini Crossword</a><a class="game-link" href="game-8.html"><span>Game #8</span>Definition Quiz</a>
+        </div>
+      </section>
+      <section class="game-category sentences" aria-labelledby="sentences-title">
+        <div class="category-heading"><h2 id="sentences-title">Sentence games</h2><p>Use these games to learn how to use the words in sentences.</p></div>
+        <div class="category-buttons">
+          <a class="game-link" href="game-9.html"><span>Game #9</span>Sentence Trail</a><a class="game-link" href="game-10.html"><span>Game #10</span>Sentence Puzzle</a>
+          <a class="game-link" href="game-11.html"><span>Game #11</span>One Truth, Two Lies</a><a class="game-link" href="game-12.html"><span>Game #12</span>Sentence Challenge</a>
+        </div>
+      </section>
+    </nav>
+  </main>
+  <div class="week-dialog" id="week-dialog" role="dialog" aria-modal="true" aria-labelledby="week-dialog-title" hidden>
+    <div class="week-dialog-card"><div class="week-dialog-header"><h2 id="week-dialog-title">Week vocabulary</h2><button class="dialog-close" type="button" data-close>Close</button></div><ol class="week-word-list"></ol></div>
+  </div>
+  <div class="week-dialog" id="custom-word-dialog" role="dialog" aria-modal="true" aria-labelledby="custom-word-title" hidden>
+    <div class="week-dialog-card custom-word-dialog-card"><div class="week-dialog-header"><h2 id="custom-word-title">Select your words</h2><button class="dialog-close" type="button" data-custom-close>Close</button></div><div class="custom-picker-tools"><label>Search words <input type="search" data-word-search placeholder="Type to search"></label><p data-selected-count>0 words selected</p></div><div class="custom-word-scroll"><div class="custom-word-list" data-custom-word-list></div></div></div>
+  </div>
+  <script src="fullscreen.js"></script>
+  <script src="vocabulary-weeks.js"></script>
+</body>
+</html>
