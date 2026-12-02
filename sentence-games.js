@@ -6,6 +6,7 @@
   const mode = root.dataset.sentenceGame;
   const names = { trail:'Sentence Trail', puzzle:'Sentence Puzzle', 'truth-lies':'One Truth, Two Lies', challenge:'Sentence Challenge' };
   const number = { trail:9, puzzle:10, 'truth-lies':11, challenge:12 };
+  const flashAnswer = (button, correct) => { button.classList.remove('answer-correct','answer-incorrect'); void button.offsetWidth; button.classList.add(correct ? 'answer-correct' : 'answer-incorrect'); setTimeout(() => button.classList.remove('answer-correct','answer-incorrect'), 1000); };
   let index = 0;
   const tidy = tokens => tokens.join(' ').replace(/\s+([,.!?])/g, '$1');
   const grammarValid = cards => {
@@ -105,11 +106,12 @@
       root.querySelectorAll('.context-choice').forEach(button => button.addEventListener('click', () => {
         const feedback = root.querySelector('.feedback');
         if (button.dataset.truth !== 'true') {
+          flashAnswer(button, false);
           button.classList.add('context-lie');
           feedback.innerHTML = '<p class="game-feedback nope">That use is very silly! Try another sentence.</p>';
           return;
         }
-        button.classList.add('context-truth');
+        flashAnswer(button, true); button.classList.add('context-truth');
         feedback.innerHTML = `<p class="game-feedback good">Correct — this sentence uses “${word}” properly!</p>`;
         if (index < words.length - 1) setTimeout(() => { index++; draw(); }, 750);
       }));
@@ -148,7 +150,8 @@
     root.innerHTML = `<div class="game-top"><p class="game-number">Game ${number[mode]} · ${names[mode]}</p><h1>${names[mode]}</h1><p>Pick the word that completes the sentence.</p></div><div class="game-play-area"><div class="score-line">Sentence ${index + 1} of ${words.length}</div><div class="memory-word">${prompt}</div><div class="spell-choices">${options.map(option => `<button class="word-choice" data-word="${option}">${option}</button>`).join('')}</div><div class="feedback"></div></div>`;
     root.querySelectorAll('[data-word]').forEach(button => button.addEventListener('click', () => {
       const feedback = root.querySelector('.feedback');
-      if (button.dataset.word !== word) { feedback.innerHTML = '<p class="game-feedback nope">Try another word!</p>'; return; }
+      if (button.dataset.word !== word) { flashAnswer(button, false); feedback.innerHTML = '<p class="game-feedback nope">Try another word!</p>'; return; }
+      flashAnswer(button, true);
       feedback.innerHTML = '<p class="game-feedback good">Great sentence choice! ✨</p>';
       if (index < words.length - 1) setTimeout(() => { index++; draw(); }, 600);
     }));

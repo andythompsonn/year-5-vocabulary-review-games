@@ -5,6 +5,7 @@
   const mode = root.dataset.definitionGame;
   const names = { detective: 'Definition Detective', match: 'Meaning Match', crossword: 'Mini Crossword', quiz: 'Definition Quiz' };
   const number = { detective: 5, match: 6, crossword: 7, quiz: 8 };
+  const flashAnswer = (button, correct) => { button.classList.remove('answer-correct','answer-incorrect'); void button.offsetWidth; button.classList.add(correct ? 'answer-correct' : 'answer-incorrect'); setTimeout(() => button.classList.remove('answer-correct','answer-incorrect'), 1000); };
   const allWords = () => shuffle(window.VocabularyLibrary?.selectedWords() || ['heritage', 'tradition', 'culture', 'value', 'custom']);
   const definition = word => {
     const text = window.VocabularyLibrary?.details(word).definition || word;
@@ -217,7 +218,8 @@
       root.querySelectorAll('[data-answer]').forEach(button => button.addEventListener('click', () => {
         const correct = showDefinitions ? definition(word) : word;
         const feedback = root.querySelector('.feedback');
-        if (button.dataset.answer !== correct) { feedback.innerHTML = '<p class="game-feedback nope">Try another answer!</p>'; return; }
+        if (button.dataset.answer !== correct) { flashAnswer(button, false); feedback.innerHTML = '<p class="game-feedback nope">Try another answer!</p>'; return; }
+        flashAnswer(button, true);
         feedback.innerHTML = `<p class="game-feedback good">${index === words.length - 1 ? 'You finished every selected word! 🎉' : 'Correct!'}</p>`;
         if (index < words.length - 1) setTimeout(() => { index++; draw(); }, 650);
       }));
