@@ -224,4 +224,17 @@
       root.querySelectorAll('[data-answer]').forEach(button => button.addEventListener('click', () => {
         const correct = showDefinitions ? definition(word) : word;
         const feedback = root.querySelector('.feedback');
-        if (button.dataset.answer !== correct) { flashAnswer(button, false); feedback.innerHTML = '<p clas
+        if (button.dataset.answer !== correct) { flashAnswer(button, false); feedback.innerHTML = '<p class="game-feedback nope">Try another answer!</p>'; return; }
+        flashAnswer(button, true);
+        feedback.innerHTML = `<p class="game-feedback good">${index === words.length - 1 ? 'You finished every selected word! 🎉' : 'Correct!'}</p>`;
+        if (index < words.length - 1) setTimeout(() => { index++; draw(); }, 650);
+      }));
+    };
+    draw();
+  };
+  if (mode === 'match') drawMatch(); else if (mode === 'crossword') drawCrossword(); else drawQuiz();
+  } catch (error) {
+    root.innerHTML = '<p class="game-feedback nope">This game could not load. Refresh the page and try again.</p>';
+    console.error('Definition game error:', error);
+  }
+})();
