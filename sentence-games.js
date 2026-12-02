@@ -99,14 +99,32 @@
     };
     render();
   };
+  // Each word receives a bank of 1,000 varied but deliberately incorrect uses.
+  // Every lie contains the exact vocabulary word for the current round.
+  const fakeNames = ['Mia','Leo','Jia','Ben','Sofia','Noah','Anya','Wei','Sam','Lina'];
+  const fakeTimes = ['before maths','at lunchtime','during art','after school','on the class trip','in the library','during PE','at the market','on the bus','before bedtime'];
+  const fakeUses = [
+    'packed {word} into a sandwich', 'wore {word} as a shoe', 'poured {word} into noodle soup',
+    'kicked {word} between the goalposts', 'sharpened {word} in a pencil sharpener',
+    'brushed {word} with toothpaste', 'parked {word} beside the bike rack',
+    'planted {word} in a flowerpot', 'washed {word} in the sink', 'used {word} to unlock the classroom door'
+  ];
+  const wordNumber = word => [...word].reduce((total, letter) => total + letter.charCodeAt(0), 0);
+  const fakeSentencesFor = word => {
+    const bank = [];
+    fakeNames.forEach(name => fakeTimes.forEach(time => fakeUses.forEach(use => {
+      bank.push(`${time.charAt(0).toUpperCase()}${time.slice(1)}, ${name} ${use.replace('{word}', word)}.`);
+    })));
+    return bank;
+  };
   const drawDetective = () => {
     const draw = () => {
       const word = words[index];
       const truth = window.VocabularyLibrary?.details(word).sentence || `We used ${word} correctly in our sentence.`;
-      const lies = [
-        `During PE, everyone wore ${word} on one foot like a shoe.`,
-        `The teacher poured ${word} into a cup to water the classroom plants.`
-      ];
+      const fakeBank = fakeSentencesFor(word);
+      const firstLie = (wordNumber(word) + index * 37) % fakeBank.length;
+      const secondLie = (firstLie + 419) % fakeBank.length;
+      const lies = [fakeBank[firstLie], fakeBank[secondLie]];
       const choices = shuffle([{ text:truth, truth:true }, ...lies.map(text => ({ text, truth:false }))]);
       root.innerHTML = `<div class="game-top"><p class="game-number">Game 11 · One Truth, Two Lies</p><h1>One Truth, Two Lies</h1><p>Find the sentence that uses “${word}” correctly.</p></div><div class="game-play-area context-detective-area"><div class="score-line">Word ${index + 1} of ${words.length}</div><p class="truth-lie-instruction">Choose the one real sentence. Two sentences are fake.</p><div class="context-choices">${choices.map((choice, position) => `<button type="button" class="context-choice" data-truth="${choice.truth}"><span>${String.fromCharCode(65 + position)}</span><strong>Sentence ${position + 1}</strong><em>${choice.text}</em></button>`).join('')}</div><div class="feedback"></div></div>`;
       root.querySelectorAll('.context-choice').forEach(button => button.addEventListener('click', () => {
@@ -143,38 +161,4 @@
         hintButton.setAttribute('aria-expanded', String(!showing));
       });
       const check = () => {
-        const answer = input.value.trim().toLowerCase().replace(/\s+/g, ' ');
-        const correct = word.toLowerCase();
-        const feedback = root.querySelector('.feedback');
-        if (answer !== correct) { input.classList.add('wrong-answer'); feedback.innerHTML = '<p class="game-feedback nope">Not quite. Read the sentence again and try another word.</p>'; return; }
-        input.classList.remove('wrong-answer'); input.classList.add('right-answer');
-        feedback.innerHTML = `<p class="game-feedback good">Correct! The missing word is “${word}”.</p>`;
-        if (index < words.length - 1) setTimeout(() => { index++; draw(); }, 850);
-      };
-      root.querySelector('.check-gap').addEventListener('click', check);
-      input.addEventListener('input', () => input.classList.remove('wrong-answer'));
-      input.addEventListener('keydown', event => { if (event.key === 'Enter') check(); });
-      input.focus();
-    };
-    draw();
-  };
-  const draw = () => {
-    const word = words[index];
-    const sentence = window.VocabularyLibrary?.details(word).sentence || word;
-    const prompt = sentence.replace(new RegExp(word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), '_____');
-    const options = shuffle([word, ...shuffle(words.filter(item => item !== word)).slice(0, 3)]);
-    root.innerHTML = `<div class="game-top"><p class="game-number">Game ${number[mode]} · ${names[mode]}</p><h1>${names[mode]}</h1><p>Pick the word that completes the sentence.</p></div><div class="game-play-area"><div class="score-line">Sentence ${index + 1} of ${words.length}</div><div class="memory-word">${prompt}</div><div class="spell-choices">${options.map(option => `<button class="word-choice" data-word="${option}">${option}</button>`).join('')}</div><div class="feedback"></div></div>`;
-    root.querySelectorAll('[data-word]').forEach(button => button.addEventListener('click', () => {
-      const feedback = root.querySelector('.feedback');
-      if (button.dataset.word !== word) { flashAnswer(button, false); feedback.innerHTML = '<p class="game-feedback nope">Try another word!</p>'; return; }
-      flashAnswer(button, true);
-      feedback.innerHTML = '<p class="game-feedback good">Great sentence choice! ✨</p>';
-      if (index < words.length - 1) setTimeout(() => { index++; draw(); }, 600);
-    }));
-  };
-  if (mode === 'trail') drawTrail(); else if (mode === 'truth-lies') drawDetective(); else if (mode === 'challenge') drawChallenge(); else draw();
-  } catch (error) {
-    root.innerHTML = '<p class="game-feedback nope">This game could not load. Refresh the page and try again.</p>';
-    console.error('Sentence game error:', error);
-  }
-})();
+        const answer = input.value.tr
