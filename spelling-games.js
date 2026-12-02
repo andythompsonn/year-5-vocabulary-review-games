@@ -43,7 +43,10 @@
     const draw=()=>{
       const word=words[i];
       root.innerHTML=shell('Game 3 · Spell Sprint','Look, cover, type!','Study the word for a moment, then type it from memory.',`<div class="score-line">Challenge ${i+1} of ${words.length}</div><div class="memory-word" data-word>${word}</div><button class="game-action secondary" data-hide>Hide word</button><label class="spell-label" for="spell-input">Your spelling</label><input id="spell-input" class="spell-input" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Type your answer"><div class="game-actions"><button class="game-action" data-check>Check spelling</button></div><div class="feedback"></div>`);
-      const input=root.querySelector('#spell-input'), wordBox=root.querySelector('[data-word]'), checkButton=root.querySelector('[data-check]'), feedbackBox=root.querySelector('.feedback');
+      const input=root.querySelector('#spell-input'), wordBox=root.querySelector('[data-word]'), toggleButton=root.querySelector('[data-hide]'), checkButton=root.querySelector('[data-check]'), feedbackBox=root.querySelector('.feedback');
+      const hiddenWord='*'.repeat((word.match(/[a-z]/gi) || []).length);
+      let shown=true;
+      const setWordVisibility=show=>{ shown=show; wordBox.textContent=show ? word : hiddenWord; toggleButton.textContent=show ? 'Hide word' : 'Show word'; };
       const check=()=>{
         if(input.disabled) return;
         if(input.value.trim().toLowerCase()===word.toLowerCase()){
@@ -51,13 +54,13 @@
           if(i<words.length-1)setTimeout(()=>{i++;draw()},850);
           return;
         }
-        input.disabled=true; checkButton.disabled=true; wordBox.textContent=word;
+        input.disabled=true; checkButton.disabled=true; setWordVisibility(true);
         let seconds=4; feedbackBox.innerHTML=feedback(false,`Look again — ${seconds} seconds left.`);
         const timer=setInterval(()=>{seconds--; if(seconds>0) feedbackBox.innerHTML=feedback(false,`Look again — ${seconds} seconds left.`);},1000);
-        setTimeout(()=>{clearInterval(timer); wordBox.textContent='••••••••'; input.value=''; input.disabled=false; checkButton.disabled=false; feedbackBox.innerHTML='<p class="game-feedback">Now try spelling it again.</p>'; input.focus();},4000);
+        setTimeout(()=>{clearInterval(timer); setWordVisibility(false); input.value=''; input.disabled=false; checkButton.disabled=false; feedbackBox.innerHTML='<p class="game-feedback">Now try spelling it again.</p>'; input.focus();},4000);
       };
-      root.querySelector('[data-hide]').onclick=()=>wordBox.textContent='••••••••';
-      input.oninput=()=>{ if(input.value) wordBox.textContent='••••••••'; };
+      toggleButton.onclick=()=>setWordVisibility(!shown);
+      input.oninput=()=>{ if(input.value && shown) setWordVisibility(false); };
       checkButton.onclick=check; input.onkeydown=event=>{if(event.key==='Enter')check()};
     };
     draw();
