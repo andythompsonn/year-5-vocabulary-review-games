@@ -39,6 +39,7 @@
       const tileButtons = [...root.querySelectorAll('.sentence-tile')];
       let dragging = null;
       let touchStart = null, ignoreClick = false;
+      let answerChecked = false;
       const moveTile = (fromZone, fromPosition, toZone, toPosition) => {
         const source = fromZone === 'sentence' ? built : bank;
         const destination = toZone === 'sentence' ? built : bank;
@@ -76,7 +77,11 @@
         zone.addEventListener('dragover', event => event.preventDefault());
         zone.addEventListener('drop', event => { event.preventDefault(); const source = JSON.parse(event.dataTransfer.getData('text/plain')); moveTile(source.zone, source.position, zone.dataset.zone, zone.dataset.zone === 'sentence' ? built.length : bank.length); });
       });
-      root.querySelector('.reshuffle-sentence').addEventListener('click', () => { bank = shuffle([...bank, ...built]); built = []; render(); });
+      const secondaryButton = root.querySelector('.reshuffle-sentence');
+      secondaryButton.addEventListener('click', () => {
+        if (answerChecked) { index = (index + 1) % words.length; drawTrail(); return; }
+        bank = shuffle([...bank, ...built]); built = []; render();
+      });
       root.querySelector('.check-sentence').addEventListener('click', () => {
         const feedback = root.querySelector('.feedback');
         const exact = tidy(built) === tidy(answer);
@@ -86,9 +91,9 @@
           button.classList.toggle('correct-order', correct);
           button.classList.toggle('incorrect-order', !correct);
         });
-        if (!exact && !validAlternative) { feedback.innerHTML = '<p class="game-feedback nope">Green tiles are in the right place. Blue tiles need moving.</p>'; return; }
-        feedback.innerHTML = `<p class="game-feedback good">${exact ? 'Correct!' : 'Great grammar — that sentence also works!'} “${tidy(built)}”</p>${index < words.length - 1 ? '<button type="button" class="game-action next-sentence">Next sentence</button>' : ''}`;
-        root.querySelector('.next-sentence')?.addEventListener('click', () => { index++; drawTrail(); });
+        answerChecked = true; secondaryButton.textContent = 'Next sentence';
+        if (!exact && !validAlternative) { feedback.innerHTML = '<p class="game-feedback nope">Green tiles are in the right place. Blue tiles need moving. Choose Next sentence for a new challenge.</p>'; return; }
+        feedback.innerHTML = `<p class="game-feedback good">${exact ? 'Correct!' : 'Great grammar — that sentence also works!'} “${tidy(built)}”</p>`;
       });
     };
     render();
