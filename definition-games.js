@@ -6,13 +6,14 @@
   const mode = root.dataset.definitionGame;
   const names = { detective: 'Definition Detective', match: 'Meaning Match', crossword: 'Mini Crossword', quiz: 'Definition Quiz' };
   const number = { detective: 5, match: 6, crossword: 7, quiz: 8 };
-  const flashAnswer = (button, correct) => { button.classList.remove('answer-correct','answer-incorrect'); void button.offsetWidth; button.classList.add(correct ? 'answer-correct' : 'answer-incorrect'); setTimeout(() => button.classList.remove('answer-correct','answer-incorrect'), 1000); };
+  const flashAnswer = (button, correct) => { if (window.ScoreTracker) correct ? window.ScoreTracker.correct() : window.ScoreTracker.incorrect(); button.classList.remove('answer-correct','answer-incorrect'); void button.offsetWidth; button.classList.add(correct ? 'answer-correct' : 'answer-incorrect'); setTimeout(() => button.classList.remove('answer-correct','answer-incorrect'), 1000); };
   const allWords = () => shuffle(window.VocabularyLibrary?.selectedWords() || ['heritage', 'tradition', 'culture', 'value', 'custom']);
   const definition = word => {
     const text = window.VocabularyLibrary?.details(word).definition || word;
     const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     return text.replace(new RegExp(escaped, 'gi'), '_____');
   };
+  const sentenceCase = text => text ? `${text.charAt(0).toUpperCase()}${text.slice(1)}` : text;
   const banner = (title, description) => `<div class="game-top"><p class="game-number">Game ${number[mode]} · ${title}</p><h1>${title}</h1><p>${description}</p></div>`;
 
   const drawMatch = () => {
@@ -57,6 +58,7 @@
     root.querySelectorAll('.meaning-definition').forEach(button => button.addEventListener('click', () => {
       if (!selected || button.classList.contains('matched')) return;
       if (button.dataset.definition !== selected) {
+        if (window.ScoreTracker) window.ScoreTracker.incorrect();
         button.classList.remove('incorrect');
         void button.offsetWidth;
         button.classList.add('incorrect');
@@ -65,6 +67,7 @@
         return;
       }
       const wordButton = board.querySelector(`[data-word="${CSS.escape(selected)}"]`);
+      if (window.ScoreTracker) window.ScoreTracker.correct();
       matched.set(selected, button.dataset.definition); wordButton.classList.add('matched'); button.classList.add('matched');
       clearSelection(); drawLines();
       feedback.innerHTML = `<p class="game-feedback good">${matched.size === words.length ? 'All five pairs match — brilliant! 🎉' : 'That pair matches!'}</p>`;
@@ -142,7 +145,7 @@
     });
     const rows = maxRow - minRow + 1, cols = maxCol - minCol + 1;
     const entries = direction => placed.filter(entry => entry.direction === direction);
-    const clueList = direction => entries(direction).map(entry => `<button type="button" class="crossword-clue" data-clue="${entry.number}"><b>${entry.number}.</b> ${definition(entry.label)}</button>`).join('');
+    const clueList = direction => entries(direction).map(entry => `<button type="button" class="crossword-clue" data-clue="${entry.number}"><b>${entry.number}.</b> ${sentenceCase(definition(entry.label))}</button>`).join('');
     const square = (row, col) => {
       const item = cell(row, col);
       if (!item) return '<span class="crossword-block"></span>';
@@ -150,6 +153,7 @@
       return `<label class="crossword-cell" data-row="${row}" data-col="${col}">${numbers ? `<small>${numbers.join(' / ')}</small>` : ''}<input aria-label="Crossword letter" maxlength="1" autocomplete="off"></label>`;
     };
     root.innerHTML = `${banner('Mini Crossword', 'Use the definitions to complete five Across and five Down words.')}<div class="game-play-area crossword-area"><div class="crossword-tools"><div><button type="button" class="game-action secondary check-crossword">Check</button><button type="button" class="game-action secondary refresh-crossword">Refresh</button></div></div><div class="crossword-layout"><div class="crossword-grid" style="grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${rows},minmax(0,1fr))">${Array.from({ length: rows }, (_, rowIndex) => Array.from({ length: cols }, (_, colIndex) => square(minRow + rowIndex, minCol + colIndex)).join('')).join('')}</div><aside class="crossword-clues"><section><h2>Across</h2>${clueList('across')}</section><section><h2>Down</h2>${clueList('down')}</section></aside></div><div class="feedback"></div></div>`;
+    root.querySelector('.refresh-crossword').textContent = 'A new game';
     const inputs = [...root.querySelectorAll('.crossword-cell input')];
     const feedback = root.querySelector('.feedback');
     let activeEntry = null;
@@ -209,6 +213,7 @@
         if (isCorrect) correct++;
       });
       feedback.innerHTML = `<p class="game-feedback ${correct === inputs.length ? 'good' : 'nope'}">${correct === inputs.length ? 'Crossword complete — excellent work! 🎉' : `${correct} of ${inputs.length} letters are correct. Keep going!`}</p>`;
+      if (window.ScoreTracker) correct === inputs.length ? window.ScoreTracker.correct() : window.ScoreTracker.incorrect();
     });
   };
 

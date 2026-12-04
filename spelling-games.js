@@ -5,7 +5,7 @@
   const bank = () => { const words = window.VocabularyLibrary && window.VocabularyLibrary.selectedWords ? window.VocabularyLibrary.selectedWords() : []; return words.length ? shuffle(words) : ['planet','library','puzzle','blanket']; };
   const shell = (tag,title,copy,play) => `<div class="game-top"><p class="game-number">${tag}</p><h1>${title}</h1><p>${copy}</p></div><div class="game-play-area">${play}</div>`;
   const feedback = (ok,text) => `<p class="game-feedback ${ok ? 'good':'nope'}" role="status">${text}</p>`;
-  const flashAnswer = (button, correct) => { button.classList.remove('answer-correct','answer-incorrect'); void button.offsetWidth; button.classList.add(correct ? 'answer-correct' : 'answer-incorrect'); setTimeout(() => button.classList.remove('answer-correct','answer-incorrect'), 1000); };
+  const flashAnswer = (button, correct) => { if (window.ScoreTracker) correct ? window.ScoreTracker.correct() : window.ScoreTracker.incorrect(); button.classList.remove('answer-correct','answer-incorrect'); void button.offsetWidth; button.classList.add(correct ? 'answer-correct' : 'answer-incorrect'); setTimeout(() => button.classList.remove('answer-correct','answer-incorrect'), 1000); };
   const mix = word => shuffle(word.toUpperCase().split(''));
   function wordsearch(){
     const words = bank().slice(0,20).map(word => ({label:word, value:word.replace(/[^a-z]/gi,'').toUpperCase()})).filter(word => word.value.length > 1);

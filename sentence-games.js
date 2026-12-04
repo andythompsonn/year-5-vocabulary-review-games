@@ -7,7 +7,7 @@
   const mode = root.dataset.sentenceGame;
   const names = { trail:'Sentence Trail', puzzle:'Sentence Puzzle', 'truth-lies':'One Truth, Two Lies', challenge:'Sentence Challenge' };
   const number = { trail:9, puzzle:10, 'truth-lies':11, challenge:12 };
-  const flashAnswer = (button, correct) => { button.classList.remove('answer-correct','answer-incorrect'); void button.offsetWidth; button.classList.add(correct ? 'answer-correct' : 'answer-incorrect'); setTimeout(() => button.classList.remove('answer-correct','answer-incorrect'), 1000); };
+  const flashAnswer = (button, correct) => { if (window.ScoreTracker) correct ? window.ScoreTracker.correct() : window.ScoreTracker.incorrect(); button.classList.remove('answer-correct','answer-incorrect'); void button.offsetWidth; button.classList.add(correct ? 'answer-correct' : 'answer-incorrect'); setTimeout(() => button.classList.remove('answer-correct','answer-incorrect'), 1000); };
   let index = 0;
   const tidy = tokens => tokens.join(' ').replace(/\s+([,.!?])/g, '$1');
   const grammarValid = cards => {
@@ -93,7 +93,8 @@
           button.classList.toggle('incorrect-order', !correct);
         });
         answerChecked = true; secondaryButton.textContent = 'Next sentence';
-        if (!exact && !validAlternative) { feedback.innerHTML = '<p class="game-feedback nope">Green tiles are in the right place. Blue tiles need moving. Choose Next sentence for a new challenge.</p>'; return; }
+        if (!exact && !validAlternative) { if (window.ScoreTracker) window.ScoreTracker.incorrect(); feedback.innerHTML = '<p class="game-feedback nope">Green tiles are in the right place. Blue tiles need moving. Choose Next sentence for a new challenge.</p>'; return; }
+        if (window.ScoreTracker) window.ScoreTracker.correct();
         feedback.innerHTML = `<p class="game-feedback good">${exact ? 'Correct!' : 'Great grammar — that sentence also works!'} “${tidy(built)}”</p>`;
       });
     };
@@ -102,18 +103,23 @@
   // Each word receives a bank of 1,000 varied but deliberately incorrect uses.
   // Every lie contains the exact vocabulary word for the current round.
   const fakeNames = ['Mia','Leo','Jia','Ben','Sofia','Noah','Anya','Wei','Sam','Lina'];
-  const fakeTimes = ['before maths','at lunchtime','during art','after school','on the class trip','in the library','during PE','at the market','on the bus','before bedtime'];
+  // Twenty different settings × ten characters × five incorrect uses = 1,000 lies.
+  // No setting supplies more than 50 sentences for a word.
+  const fakeSettings = [
+    'At home','At the supermarket','On a family holiday','At the beach','In a restaurant',
+    'At a football match','On the metro','At the airport','In a hotel','At the cinema',
+    'At a museum','In the garden','At the zoo','On a mountain walk','At a birthday party',
+    'At the doctor’s clinic','In an office','At a bakery','At a campsite','On a rainy day'
+  ];
   const fakeUses = [
     'packed {word} into a sandwich', 'wore {word} as a shoe', 'poured {word} into noodle soup',
-    'kicked {word} between the goalposts', 'sharpened {word} in a pencil sharpener',
-    'brushed {word} with toothpaste', 'parked {word} beside the bike rack',
-    'planted {word} in a flowerpot', 'washed {word} in the sink', 'used {word} to unlock the classroom door'
+    'sharpened {word} in a pencil sharpener', 'used {word} to unlock the front door'
   ];
   const wordNumber = word => [...word].reduce((total, letter) => total + letter.charCodeAt(0), 0);
   const fakeSentencesFor = word => {
     const bank = [];
-    fakeNames.forEach(name => fakeTimes.forEach(time => fakeUses.forEach(use => {
-      bank.push(`${time.charAt(0).toUpperCase()}${time.slice(1)}, ${name} ${use.replace('{word}', word)}.`);
+    fakeSettings.forEach(setting => fakeNames.forEach(name => fakeUses.forEach(use => {
+      bank.push(`${setting}, ${name} ${use.replace('{word}', word)}.`);
     })));
     return bank;
   };
@@ -164,7 +170,8 @@
         const answer = input.value.trim().toLowerCase().replace(/\s+/g, ' ');
         const correct = word.toLowerCase();
         const feedback = root.querySelector('.feedback');
-        if (answer !== correct) { input.classList.add('wrong-answer'); feedback.innerHTML = '<p class="game-feedback nope">Not quite. Read the sentence again and try another word.</p>'; return; }
+        if (answer !== correct) { if (window.ScoreTracker) window.ScoreTracker.incorrect(); input.classList.add('wrong-answer'); feedback.innerHTML = '<p class="game-feedback nope">Not quite. Read the sentence again and try another word.</p>'; return; }
+        if (window.ScoreTracker) window.ScoreTracker.correct();
         input.classList.remove('wrong-answer'); input.classList.add('right-answer');
         feedback.innerHTML = `<p class="game-feedback good">Correct! The missing word is “${word}”.</p>`;
         if (index < words.length - 1) setTimeout(() => { index++; draw(); }, 850);
